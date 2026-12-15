@@ -34,6 +34,23 @@ def _database_url() -> str | URL:
 
 DATABASE_URL = _database_url()
 
+
+def _secret_key() -> str:
+    value = _required("SECRET_KEY")
+    if len(value) < 32:
+        raise RuntimeError("SECRET_KEY must be at least 32 characters. See .env.example.")
+    return value
+
+
+# Signs the login tokens: changing it logs everyone out.
+SECRET_KEY = _secret_key()
+ACCESS_TOKEN_EXPIRE_DAYS = 30
+MAX_FAILED_ATTEMPTS = 5
+
+# Optional: creates the admin account at startup when it does not exist yet.
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
+
 # The API is published behind Nginx under this prefix.
 # Can be set to an empty string if not needed.
 ROOT_PATH = "/my-esp-home-rts"

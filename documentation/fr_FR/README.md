@@ -5,7 +5,7 @@
   <img src="../../resources/websocket.png" alt="Logo WebSocket" width="120">
 
   <p><strong>Commande à distance de volets roulants Somfy RTS.</strong></p>
-  <p>Version 0.2.0 (bêta)</p>
+  <p>Version 0.3.0 (bêta)</p>
 </div>
 
 ## Présentation
@@ -85,6 +85,25 @@ Si le volet ne répond pas, modifiez sa configuration et recommencez l'associati
 
 Les identifiants des volets sont attribués dans l'ordre de leur ajout. Par exemple, les trois premiers volets ont les identifiants `1`, `2` et `3`.
 
+## Authentification
+
+Toutes les routes de l'API demandent une connexion, sauf la documentation de l'API et le WebSocket de l'ESP32 (`/ws/device`). Le frontend affiche une page de connexion et vous garde connecté grâce à un jeton valable 30 jours.
+
+Renseignez ces valeurs dans `.env` (voir `.env.example`) :
+
+- `SECRET_KEY` : signe les jetons, au moins 32 caractères. La modifier déconnecte tout le monde.
+- `ADMIN_USERNAME` et `ADMIN_PASSWORD` : le compte administrateur (mot de passe d'au moins 12 caractères), créé au démarrage uniquement si aucun utilisateur n'existe encore. Les modifier plus tard ne change pas les comptes existants.
+
+Vous pouvez vous connecter avec votre nom d'utilisateur ou votre adresse email (une fois celle-ci renseignée dans votre profil). La même limite de 5 tentatives s'applique aux deux.
+
+Depuis le menu de l'avatar dans l'en-tête, vous pouvez modifier votre profil : nom d'utilisateur, email, mot de passe et photo de profil (affichée en rond, avec la première lettre de votre nom d'utilisateur par défaut). Les photos sont redimensionnées en 256×256 et stockées en base.
+
+Après 5 tentatives échouées (un mauvais mot de passe actuel lors d'un changement compte aussi), le compte est verrouillé, même avec le bon mot de passe, et ses jetons cessent de fonctionner. Pour le réactiver, exécutez dans PostgreSQL :
+
+```sql
+UPDATE users SET is_locked = false, failed_attempts = 0, locked_at = NULL WHERE username = 'admin';
+```
+
 ## Lancer le backend en local
 
 Depuis la racine du projet :
@@ -98,12 +117,23 @@ uvicorn app.main:app --reload
 
 Le backend lit les variables `POSTGRES_*` depuis le fichier `.env` à la racine du projet (`POSTGRES_HOST` doit pointer vers un PostgreSQL accessible, `localhost` par défaut). Vous pouvez aussi définir une `DATABASE_URL` complète, qui est prioritaire.
 
-L'API locale est disponible à l'adresse `http://127.0.0.1:8000`. La documentation de l'API est disponible à l'adresse `http://127.0.0.1:8000/docs`.
-
-Pour envoyer une commande au volet `1` :
+Le schéma de la base est géré par des migrations [Alembic](https://alembic.sqlalchemy.org) dans `backend/app/migrations/versions/`, appliquées automatiquement au démarrage (comme le ferait Flyway). Pour modifier le schéma, changez les modèles, puis générez une migration depuis `backend/` et relisez-la :
 
 ```bash
-curl -X POST http://127.0.0.1:8000/shutters/1/down
+alembic revision --autogenerate -m "décrivez le changement"
+```
+
+Les bases créées avant Alembic sont mises à niveau sur place, sans perte de données.
+
+L'API locale est disponible à l'adresse `http://127.0.0.1:8000`. La documentation de l'API est disponible à l'adresse `http://127.0.0.1:8000/docs`.
+
+Pour envoyer une commande au volet `1`, récupérez d'abord un jeton, puis utilisez-le :
+
+```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"VOTRE_MOT_DE_PASSE"}' | python3 -c "import json,sys; print(json.load(sys.stdin)['access_token'])")
+curl -X POST http://127.0.0.1:8000/shutters/1/down -H "Authorization: Bearer $TOKEN"
 ```
 
 Les commandes disponibles sont `up`, `my` et `down`.

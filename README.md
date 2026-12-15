@@ -5,7 +5,7 @@
   <img src="./resources/websocket.png" alt="WebSocket logo" width="120">
 
   <p><strong>Remote control for Somfy RTS roller shutters.</strong></p>
-  <p>Version 0.2.0 (beta)</p>
+  <p>Version 0.3.0 (beta)</p>
   <a href="./documentation/fr_FR/README.md" style="display: inline-flex; align-items: center; gap: 8px;"><img src="resources/fr_FR.png" alt="French" width="32" height="20">French</a>
 </div>
 
@@ -86,6 +86,25 @@ If the shutter does not respond, edit the shutter configuration and repeat the p
 
 Shutter IDs are assigned in the order they are added. For example, the first three shutters have IDs `1`, `2`, and `3`.
 
+## Authentication
+
+Every API route requires a login, except the API documentation and the ESP32 WebSocket (`/ws/device`). The frontend shows a sign-in page and keeps you signed in with a token valid for 30 days.
+
+Set these values in `.env` (see `.env.example`):
+
+- `SECRET_KEY`: signs the tokens, at least 32 characters. Changing it signs everyone out.
+- `ADMIN_USERNAME` and `ADMIN_PASSWORD`: the admin account (password of at least 12 characters), created at startup only when no user exists yet. Changing them later does not modify existing accounts.
+
+You can sign in with your username or your email address (once you have set one in your profile). The same 5-attempt limit applies to both.
+
+From the avatar menu in the header, you can edit your profile: username, email, password and profile photo (shown as a circle, with the first letter of your username by default). Photos are resized to 256×256 and stored in the database.
+
+After 5 failed attempts (a wrong current password when changing it counts too) the account is locked, even with the right password, and its tokens stop working. To unlock it, run in PostgreSQL:
+
+```sql
+UPDATE users SET is_locked = false, failed_attempts = 0, locked_at = NULL WHERE username = 'admin';
+```
+
 ## Run the backend locally
 
 From the project root:
@@ -99,12 +118,23 @@ uvicorn app.main:app --reload
 
 The backend reads `POSTGRES_*` from the `.env` file at the project root (`POSTGRES_HOST` must point to a reachable PostgreSQL, `localhost` by default). You can instead set a full `DATABASE_URL`, which takes precedence.
 
-The local API is available at `http://127.0.0.1:8000`. The API documentation is available at `http://127.0.0.1:8000/docs`.
-
-To send a command to shutter `1`:
+The database schema is managed with [Alembic](https://alembic.sqlalchemy.org) migrations in `backend/app/migrations/versions/`, applied automatically at startup (like Flyway would). To change the schema, edit the models, then from `backend/` generate a migration and review it:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/shutters/1/down
+alembic revision --autogenerate -m "describe the change"
+```
+
+Databases created before Alembic are upgraded in place without losing data.
+
+The local API is available at `http://127.0.0.1:8000`. The API documentation is available at `http://127.0.0.1:8000/docs`.
+
+To send a command to shutter `1`, first get a token, then use it:
+
+```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"YOUR_PASSWORD"}' | python3 -c "import json,sys; print(json.load(sys.stdin)['access_token'])")
+curl -X POST http://127.0.0.1:8000/shutters/1/down -H "Authorization: Bearer $TOKEN"
 ```
 
 Available commands are `up`, `my`, and `down`.

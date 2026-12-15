@@ -1,11 +1,16 @@
+from pathlib import Path
 from typing import Generator
 
-from sqlalchemy import create_engine, inspect, text
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session
 
 from app.core.config import DATABASE_URL
 
 engine = create_engine(DATABASE_URL)
+
+MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
 
 
 class Base(DeclarativeBase):
@@ -18,23 +23,7 @@ def get_session() -> Generator[Session, None, None]:
 
 
 def init_db() -> None:
-    # Imported here so every model is registered on Base before create_all().
-    from app import models  # noqa: F401
-
-    Base.metadata.create_all(engine)
-    _add_missing_columns()
-
-
-def _add_missing_columns() -> None:
-    # create_all() does not alter existing tables: add columns introduced later.
-    from app.models.shutter import DEFAULT_ICON
-
-    columns = {column["name"] for column in inspect(engine).get_columns("shutters")}
-    if "icon" not in columns:
-        with engine.begin() as connection:
-            connection.execute(
-                text(
-                    "ALTER TABLE shutters "
-                    f"ADD COLUMN icon VARCHAR(40) NOT NULL DEFAULT '{DEFAULT_ICON}'"
-                )
-            )
+    """Apply the pending Alembic migrations (app/migrations/versions)."""
+    config = Config()
+    config.set_main_option("script_location", str(MIGRATIONS_DIR))
+    command.upgrade(config, "head")
