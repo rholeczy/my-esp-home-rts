@@ -5,8 +5,10 @@ import './assets/main.css'
 import { createApp } from 'vue'
 import { Dark, Notify, Quasar } from 'quasar'
 import App from './App.vue'
+import { router } from './router'
 
 createApp(App)
+  .use(router)
   .use(Quasar, {
     plugins: { Dark, Notify },
     config: {
