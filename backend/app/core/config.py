@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from dotenv import load_dotenv
 from sqlalchemy.engine import URL
@@ -56,3 +57,10 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
 ROOT_PATH = "/my-esp-home-rts"
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+
+# Schedules run on this wall clock (IANA name, e.g. Europe/Paris).
+TIMEZONE = os.getenv("TIMEZONE", "Europe/Paris")
+try:
+    ZoneInfo(TIMEZONE)
+except (ZoneInfoNotFoundError, ValueError):
+    raise RuntimeError(f"Unknown TIMEZONE '{TIMEZONE}'. Use an IANA name such as Europe/Paris.")

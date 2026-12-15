@@ -839,3 +839,294 @@ h1 {
   color: var(--text);
   outline: none;
 }
+
+/* ---------- Bulk actions ---------- */
+
+.bulk-bar {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.bulk-btn {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 16px;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface-raised);
+  border: 0;
+  border-radius: 14px;
+  transition: background-color 0.15s ease;
+}
+
+.bulk-btn:hover:not(:disabled) {
+  background: var(--surface-raised-hover);
+}
+
+.bulk-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.bulk-btn.is-accent {
+  color: var(--accent);
+}
+
+/* ---------- Schedules ---------- */
+
+.push-right {
+  margin-left: auto;
+}
+
+.round-btn.is-accent {
+  color: var(--accent);
+}
+
+.schedule-list {
+  display: grid;
+  gap: 12px;
+}
+
+.schedule-empty {
+  padding: 32px 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.schedule-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.schedule-main {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.schedule-time {
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-label {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.schedule-summary {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schedule-card.is-off .schedule-time,
+.schedule-card.is-off .schedule-label {
+  color: var(--text-muted);
+}
+
+.q-toggle.text-orange {
+  color: var(--accent) !important;
+}
+
+.schedule-dialog.q-card {
+  width: min(94vw, 440px);
+}
+
+.schedule-dialog-head.q-card__section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+}
+
+.schedule-dialog-head h2 {
+  font-size: 17px;
+}
+
+.btn-text.q-btn {
+  padding: 0 8px;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.btn-text.q-btn.is-accent {
+  font-weight: 700;
+}
+
+.btn-text .q-focus-helper,
+.btn-danger-text .q-focus-helper {
+  display: none;
+}
+
+.dialog-actions .btn-danger-text.q-btn {
+  width: 100%;
+  color: var(--danger);
+  background: var(--surface-raised);
+}
+
+.time-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 0;
+}
+
+.time-part {
+  width: 1.5ch;
+  min-width: 96px;
+  padding: 4px 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 72px;
+  font-weight: 300;
+  text-align: center;
+  caret-color: transparent;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-part:focus {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.time-colon {
+  padding-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 64px;
+  font-weight: 300;
+}
+
+.day-picker {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.day-option {
+  display: grid;
+  flex: 1;
+  max-width: 44px;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface-raised);
+  border: 0;
+  border-radius: 50%;
+  transition: background-color 0.15s ease;
+}
+
+.day-option.is-selected {
+  color: #fff;
+  background: var(--accent);
+}
+
+.field-hint {
+  min-height: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.field-hint:empty {
+  display: none;
+}
+
+.segmented {
+  display: flex;
+  padding: 3px;
+  background: var(--surface-raised);
+  border-radius: 12px;
+}
+
+.segmented button {
+  flex: 1;
+  height: 36px;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+}
+
+.segmented button.is-selected {
+  color: var(--text);
+  background: var(--surface-raised-hover);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 8px 14px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  background: var(--surface-raised);
+  border: 0;
+  border-radius: 999px;
+}
+
+.chip.is-selected {
+  color: #fff;
+  background: var(--accent);
+}
+
+.schedule-fields.q-card__section {
+  padding-bottom: 24px;
+}
+
+.clock-note {
+  margin: -12px 0 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
