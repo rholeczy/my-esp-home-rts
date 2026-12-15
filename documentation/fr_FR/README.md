@@ -1,11 +1,11 @@
 # my-esp-home-rts
 
 <div align="center">
-  <img src="../../resources/home_logo.png" alt="Logo maison" width="120">
+  <img src="../../resources/app-icon.png" alt="Logo maison" width="120">
   <img src="../../resources/websocket.png" alt="Logo WebSocket" width="120">
 
   <p><strong>Commande à distance de volets roulants Somfy RTS.</strong></p>
-  <p>Version 0.1.0 (bêta)</p>
+  <p>Version 0.2.0 (bêta)</p>
 </div>
 
 ## Présentation
@@ -90,10 +90,13 @@ Les identifiants des volets sont attribués dans l'ordre de leur ajout. Par exem
 Depuis la racine du projet :
 
 ```bash
+cp .env.example .env   # puis modifiez les valeurs, voir ci-dessous
 cd backend
 python3 -m pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
+
+Le backend lit les variables `POSTGRES_*` depuis le fichier `.env` à la racine du projet (`POSTGRES_HOST` doit pointer vers un PostgreSQL accessible, `localhost` par défaut). Vous pouvez aussi définir une `DATABASE_URL` complète, qui est prioritaire.
 
 L'API locale est disponible à l'adresse `http://127.0.0.1:8000`. La documentation de l'API est disponible à l'adresse `http://127.0.0.1:8000/docs`.
 
@@ -104,6 +107,36 @@ curl -X POST http://127.0.0.1:8000/shutters/1/down
 ```
 
 Les commandes disponibles sont `up`, `my` et `down`.
+
+## Lancer le frontend et le backend avec Docker
+
+Les identifiants de la base de données sont lus depuis un fichier `.env` à la racine du projet, ignoré par git. Créez-le à partir du modèle et choisissez vos propres valeurs :
+
+```bash
+cp .env.example .env
+```
+
+Puis, depuis la racine du projet, construisez et démarrez les deux services :
+
+```bash
+docker compose up --build
+```
+
+Le frontend Vue est disponible à l'adresse [http://localhost:8080](http://localhost:8080). Le backend FastAPI est disponible à l'adresse [http://localhost:8000](http://localhost:8000), avec sa documentation d'API à l'adresse [http://localhost:8000/docs](http://localhost:8000/docs). PostgreSQL 15 s'exécute dans son propre conteneur et conserve ses données dans le volume Docker `postgres_data`.
+
+Le conteneur du frontend redirige aussi les requêtes commençant par `/api/` vers le backend. Les futurs appels d'API du frontend peuvent donc utiliser des URL relatives, par exemple `/api/health`, sans configuration CORS.
+
+Pour arrêter les services, appuyez sur `Ctrl+C`. Pour les exécuter en arrière-plan, utilisez :
+
+```bash
+docker compose up --build -d
+```
+
+Puis arrêtez-les avec :
+
+```bash
+docker compose down
+```
 
 ## Simuler une connexion ESP32
 

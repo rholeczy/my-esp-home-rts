@@ -1,11 +1,11 @@
 # my-esp-home-rts
 
 <div align="center">
-  <img src="./resources/home_logo.png" alt="Home logo" width="120">
+  <img src="./resources/app-icon.png" alt="Home logo" width="120">
   <img src="./resources/websocket.png" alt="WebSocket logo" width="120">
 
   <p><strong>Remote control for Somfy RTS roller shutters.</strong></p>
-  <p>Version 0.1.0 (beta)</p>
+  <p>Version 0.2.0 (beta)</p>
   <a href="./documentation/fr_FR/README.md" style="display: inline-flex; align-items: center; gap: 8px;"><img src="resources/fr_FR.png" alt="French" width="32" height="20">French</a>
 </div>
 
@@ -91,10 +91,13 @@ Shutter IDs are assigned in the order they are added. For example, the first thr
 From the project root:
 
 ```bash
+cp .env.example .env   # then edit the values, see below
 cd backend
 python3 -m pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
+
+The backend reads `POSTGRES_*` from the `.env` file at the project root (`POSTGRES_HOST` must point to a reachable PostgreSQL, `localhost` by default). You can instead set a full `DATABASE_URL`, which takes precedence.
 
 The local API is available at `http://127.0.0.1:8000`. The API documentation is available at `http://127.0.0.1:8000/docs`.
 
@@ -105,6 +108,36 @@ curl -X POST http://127.0.0.1:8000/shutters/1/down
 ```
 
 Available commands are `up`, `my`, and `down`.
+
+## Run the frontend and backend with Docker
+
+Database credentials are read from a `.env` file at the project root, which is ignored by git. Create it from the template and choose your own values:
+
+```bash
+cp .env.example .env
+```
+
+Then, from the project root, build and start both services:
+
+```bash
+docker compose up --build
+```
+
+The Vue frontend is available at [http://localhost:8080](http://localhost:8080). The FastAPI backend is available at [http://localhost:8000](http://localhost:8000), with its API documentation at [http://localhost:8000/docs](http://localhost:8000/docs). PostgreSQL 15 runs in its own container and persists its data in the `postgres_data` Docker volume.
+
+The frontend container also proxies requests beginning with `/api/` to the backend. Future frontend API calls can therefore use relative URLs, for example `/api/health`, without needing CORS configuration.
+
+To stop the services, press `Ctrl+C`. To run them in the background, use:
+
+```bash
+docker compose up --build -d
+```
+
+Then stop them with:
+
+```bash
+docker compose down
+```
 
 ## Simulate an ESP32 connection
 
