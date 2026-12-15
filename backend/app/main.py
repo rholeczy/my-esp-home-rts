@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="MY-ESP-HOME-RTS API",
-    version="0.3.0",
+    version="0.4.0",
     lifespan=lifespan,
     root_path=ROOT_PATH,
     docs_url=None,

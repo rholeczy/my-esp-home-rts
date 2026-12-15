@@ -5,7 +5,7 @@
   <img src="../../resources/websocket.png" alt="Logo WebSocket" width="120">
 
   <p><strong>Commande à distance de volets roulants Somfy RTS.</strong></p>
-  <p>Version 0.3.0 (bêta)</p>
+  <p>Version 0.4.0 (bêta)</p>
 </div>
 
 ## Présentation

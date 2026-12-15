@@ -5,7 +5,7 @@
   <img src="./resources/websocket.png" alt="WebSocket logo" width="120">
 
   <p><strong>Remote control for Somfy RTS roller shutters.</strong></p>
-  <p>Version 0.3.0 (beta)</p>
+  <p>Version 0.4.0 (beta)</p>
   <a href="./documentation/fr_FR/README.md" style="display: inline-flex; align-items: center; gap: 8px;"><img src="resources/fr_FR.png" alt="French" width="32" height="20">French</a>
 </div>
 
