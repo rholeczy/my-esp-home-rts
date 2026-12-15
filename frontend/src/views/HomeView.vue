@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
+import BulkActions from '@/components/BulkActions.vue'
 import DeleteShutterDialog from '@/components/DeleteShutterDialog.vue'
 import ShutterFormDialog from '@/components/ShutterFormDialog.vue'
 import ShutterList from '@/components/ShutterList.vue'
@@ -20,6 +21,7 @@ const { logout } = useAuth()
 const { shutters, isLoading, load, create, update, remove } = useShutters()
 
 const pending = ref<PendingCommand | null>(null)
+const bulkPending = ref<ShutterAction | null>(null)
 
 const isFormOpen = ref(false)
 const isSaving = ref(false)
@@ -55,6 +57,26 @@ async function sendCommand(shutter: Shutter, action: ShutterAction) {
     }
   } finally {
     pending.value = null
+  }
+}
+
+async function sendToAll(action: ShutterAction) {
+  if (pending.value || bulkPending.value) return
+
+  bulkPending.value = action
+
+  try {
+    await shuttersApi.sendCommandToAll(action)
+    device.connected.value = true
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 503) {
+      device.connected.value = false
+      notify.error('No ESP32 device is connected.')
+    } else {
+      notify.error('Unable to reach the shutters.')
+    }
+  } finally {
+    bulkPending.value = null
   }
 }
 
@@ -121,6 +143,13 @@ onMounted(() => {
 <template>
   <main class="page">
     <AppHeader :device-connected="device.connected.value" @profile="router.push({ name: 'profile' })" @logout="logout"></AppHeader>
+
+    <BulkActions
+      :busy="bulkPending"
+      :disabled="bulkPending !== null || pending !== null || shutters.length === 0"
+      @command="sendToAll"
+      @schedules="router.push({ name: 'schedules' })"
+    ></BulkActions>
 
     <ShutterList
       :shutters="shutters"

@@ -5,7 +5,7 @@
   <img src="../../resources/websocket.png" alt="Logo WebSocket" width="120">
 
   <p><strong>Commande à distance de volets roulants Somfy RTS.</strong></p>
-  <p>Version 0.3.0 (bêta)</p>
+  <p>Version 0.4.0 (bêta)</p>
 </div>
 
 ## Présentation
@@ -103,6 +103,14 @@ Après 5 tentatives échouées (un mauvais mot de passe actuel lors d'un changem
 ```sql
 UPDATE users SET is_locked = false, failed_attempts = 0, locked_at = NULL WHERE username = 'admin';
 ```
+
+## Programmation et commandes groupées
+
+La page d'accueil propose les boutons **Open all** et **Close all** qui envoient la commande à tous les volets, l'un après l'autre.
+
+La page **Schedules** fonctionne comme les alarmes de l'Horloge Apple : chaque programme a une heure, les jours de répétition (aucun jour = une seule fois, puis il se désactive), une action (ouvrir ou fermer), les volets concernés (tous, y compris ceux ajoutés plus tard, ou une sélection), une étiquette facultative et un interrupteur.
+
+C'est le backend qui exécute les programmes : ils fonctionnent même sans navigateur ouvert. Réglez le fuseau horaire dans `.env` (`TIMEZONE`, par défaut `Europe/Paris`). Un programme dont l'heure passe alors que l'ESP32 est hors ligne est ignoré, pas reporté.
 
 ## Lancer le backend en local
 

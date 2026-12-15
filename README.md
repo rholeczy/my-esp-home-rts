@@ -5,7 +5,7 @@
   <img src="./resources/websocket.png" alt="WebSocket logo" width="120">
 
   <p><strong>Remote control for Somfy RTS roller shutters.</strong></p>
-  <p>Version 0.3.0 (beta)</p>
+  <p>Version 0.4.0 (beta)</p>
   <a href="./documentation/fr_FR/README.md" style="display: inline-flex; align-items: center; gap: 8px;"><img src="resources/fr_FR.png" alt="French" width="32" height="20">French</a>
 </div>
 
@@ -104,6 +104,14 @@ After 5 failed attempts (a wrong current password when changing it counts too) t
 ```sql
 UPDATE users SET is_locked = false, failed_attempts = 0, locked_at = NULL WHERE username = 'admin';
 ```
+
+## Schedules and group commands
+
+The home page has **Open all** and **Close all** buttons that send the command to every shutter, one after the other.
+
+The **Schedules** page works like the Apple Clock alarms: each schedule has a time, the days it repeats on (none means once, then it turns itself off), an action (open or close), the shutters concerned (all, including the ones added later, or a selection), an optional label and an on/off switch.
+
+The backend runs the schedules, so they work even when no browser is open. Set the time zone in `.env` (`TIMEZONE`, default `Europe/Paris`). A schedule whose time passes while the ESP32 is offline is skipped, not delayed.
 
 ## Run the backend locally
 

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_session
 from app.models import Shutter
 from app.schemas import ShutterCreate, ShutterRead, ShutterUpdate
+from app.services import commands
 from app.services.device import device
 
 router = APIRouter(prefix="/shutters", tags=["shutters"])
@@ -75,6 +76,19 @@ def delete_shutter(shutter_id: int, session: Session = Depends(get_session)):
     return Response(status_code=204)
 
 
+# Declared before "/{shutter_id}/{command}" so "all" is not parsed as an ID.
+@router.post("/all/{command}")
+async def send_command_to_all(command: Literal["up", "down", "my"], session: Session = Depends(get_session)):
+    shutter_ids = session.scalars(select(Shutter.id).order_by(Shutter.id)).all()
+
+    try:
+        sent = await commands.send_many(device, shutter_ids, command)
+    except commands.NoDeviceConnected:
+        raise HTTPException(status_code=503, detail="No device connected")
+
+    return {"status": "sent", "command": command, "shutters": sent}
+
+
 @router.post("/{shutter_id}/{command}")
 async def send_command(
     shutter_id: int,
@@ -84,10 +98,9 @@ async def send_command(
     if session.get(Shutter, shutter_id) is None:
         raise HTTPException(status_code=404, detail="Shutter not found")
 
-    if not device.connected:
+    try:
+        payload = await commands.send_command(device, shutter_id, command)
+    except commands.NoDeviceConnected:
         raise HTTPException(status_code=503, detail="No device connected")
-
-    payload = {"type": "command", "shutter_id": shutter_id, "action": command}
-    await device.send_json(payload)
 
     return {"status": "sent", "command": payload}

@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
@@ -5,21 +6,24 @@ from fastapi import Depends, FastAPI
 from app.core.config import ROOT_PATH
 from app.core.database import engine, init_db
 from app.dependencies import get_current_user
-from app.routers import auth, device, docs, health, profile, shutters
+from app.routers import auth, device, docs, health, profile, schedules, shutters
 from app.services.auth import seed_admin
+from app.services.scheduler import scheduler
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
     seed_admin()
+    task = asyncio.create_task(scheduler.run())
     yield
+    task.cancel()
     engine.dispose()
 
 
 app = FastAPI(
     title="MY-ESP-HOME-RTS API",
-    version="0.3.0",
+    version="0.4.0",
     lifespan=lifespan,
     root_path=ROOT_PATH,
     docs_url=None,
@@ -36,3 +40,4 @@ protected = [Depends(get_current_user)]
 app.include_router(health.router, dependencies=protected)
 app.include_router(profile.router)
 app.include_router(shutters.router, dependencies=protected)
+app.include_router(schedules.router, dependencies=protected)

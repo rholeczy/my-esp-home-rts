@@ -9,4 +9,5 @@ export const shuttersApi = {
   remove: (id: number) => request(`api/shutters/${id}`, { method: 'DELETE' }),
   sendCommand: (id: number, action: ShutterAction) =>
     request(`api/shutters/${id}/${action}`, { method: 'POST' }),
+  sendCommandToAll: (action: ShutterAction) => request(`api/shutters/all/${action}`, { method: 'POST' }),
 }
