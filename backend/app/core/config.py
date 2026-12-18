@@ -64,3 +64,6 @@ try:
     ZoneInfo(TIMEZONE)
 except (ZoneInfoNotFoundError, ValueError):
     raise RuntimeError(f"Unknown TIMEZONE '{TIMEZONE}'. Use an IANA name such as Europe/Paris.")
+
+# Activity logs older than this are deleted automatically.
+LOG_RETENTION_DAYS = 7

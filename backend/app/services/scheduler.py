@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.config import TIMEZONE
 from app.core.database import engine
 from app.models import Schedule, Shutter
+from app.services import activity
 from app.services.commands import NoDeviceConnected, send_many
 from app.services.device import DeviceConnection, device
 
@@ -70,10 +71,13 @@ class Scheduler:
             try:
                 sent = await send_many(self._device, job.shutter_ids, job.action)
                 logger.info("Schedule '%s': %s sent to %d shutter(s).", job.label, job.action, sent)
+                await activity.arecord("schedule", f"Schedule {job.label} ran: {job.action} sent to {sent} shutter(s)")
             except NoDeviceConnected:
                 logger.warning("Schedule '%s' skipped: no device connected.", job.label)
+                await activity.arecord("schedule", f"Schedule {job.label} skipped: no device connected", "warning")
             except Exception:
                 logger.exception("Schedule '%s' failed.", job.label)
+                await activity.arecord("schedule", f"Schedule {job.label} failed", "error")
 
     async def run(self) -> None:
         while True:

@@ -23,7 +23,7 @@ class InvalidImage(Exception):
 
 
 def to_read(user: User) -> UserRead:
-    return UserRead(username=user.username, email=user.email, has_avatar=user.avatar is not None)
+    return UserRead(username=user.username, email=user.email, has_avatar=user.avatar is not None, is_admin=user.is_admin)
 
 
 def update_profile(session: Session, user: User, changes: UserUpdate) -> User:

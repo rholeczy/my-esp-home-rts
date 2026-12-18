@@ -142,7 +142,7 @@ onMounted(() => {
 
 <template>
   <main class="page">
-    <AppHeader :device-connected="device.connected.value" @profile="router.push({ name: 'profile' })" @logout="logout"></AppHeader>
+    <AppHeader :device-connected="device.connected.value" @profile="router.push({ name: 'profile' })" @admin="router.push({ name: 'admin' })" @logout="logout"></AppHeader>
 
     <BulkActions
       :busy="bulkPending"

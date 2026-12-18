@@ -112,6 +112,18 @@ La page **Schedules** fonctionne comme les alarmes de l'Horloge Apple : chaque p
 
 C'est le backend qui exécute les programmes : ils fonctionnent même sans navigateur ouvert. Réglez le fuseau horaire dans `.env` (`TIMEZONE`, par défaut `Europe/Paris`). Un programme dont l'heure passe alors que l'ESP32 est hors ligne est ignoré, pas reporté.
 
+## Administration et logs
+
+Les comptes administrateurs ont une icône d'engrenage dans l'en-tête, qui ouvre la page **Administration**. Elle contient un onglet **Logs** et un onglet **Users** (la gestion des utilisateurs n'est pas encore disponible).
+
+Les logs enregistrent les connexions (échecs et verrouillages compris), les modifications de profil, les commandes de volets, les changements de volets et de programmes, les exécutions de programmes et les connexions de l'ESP32. Consultez-les par jour (selon `TIMEZONE`) et filtrez par niveau. Les logs de plus de 7 jours sont supprimés automatiquement, et les mots de passe ne sont jamais enregistrés.
+
+Le statut administrateur est donné au compte créé depuis `ADMIN_USERNAME`. Lors d'une mise à jour, le premier compte existant devient administrateur. Pour promouvoir un autre compte, exécutez dans PostgreSQL :
+
+```sql
+UPDATE users SET is_admin = true WHERE username = 'someone';
+```
+
 ## Lancer le backend en local
 
 Depuis la racine du projet :

@@ -4,7 +4,7 @@ import UserAvatar from '@/components/UserAvatar.vue'
 import { useProfile } from '@/composables/useProfile'
 
 defineProps<{ deviceConnected: boolean | null }>()
-const emit = defineEmits<{ profile: []; logout: [] }>()
+const emit = defineEmits<{ profile: []; admin: []; logout: [] }>()
 
 const { profile, avatarUrl } = useProfile()
 </script>
@@ -21,6 +21,10 @@ const { profile, avatarUrl } = useProfile()
 
     <div class="header-actions">
       <DeviceStatus :connected="deviceConnected"></DeviceStatus>
+
+      <button v-if="profile?.is_admin" type="button" class="round-btn" aria-label="Administration" title="Administration" @click="emit('admin')">
+        <q-icon name="r_settings" size="20px"></q-icon>
+      </button>
 
       <button v-if="profile" type="button" class="avatar-btn" aria-label="Account">
         <UserAvatar :username="profile.username" :src="avatarUrl"></UserAvatar>

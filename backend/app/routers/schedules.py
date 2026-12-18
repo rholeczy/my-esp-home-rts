@@ -8,8 +8,10 @@ from zoneinfo import ZoneInfo
 
 from app.core.config import TIMEZONE
 from app.core.database import get_session
-from app.models import Schedule, Shutter
+from app.dependencies import get_current_user
+from app.models import Schedule, Shutter, User
 from app.schemas import ScheduleRead, ScheduleToggle, ScheduleWrite
+from app.services import activity
 
 router = APIRouter(prefix="/schedules", tags=["schedules"])
 
@@ -24,6 +26,10 @@ def _read(schedule: Schedule) -> ScheduleRead:
         shutter_ids=schedule.shutter_ids,
         enabled=schedule.enabled,
     )
+
+
+def _name(schedule: Schedule) -> str:
+    return f"{schedule.label} ({schedule.time:%H:%M})" if schedule.label else f"{schedule.time:%H:%M}"
 
 
 def _apply(schedule: Schedule, payload: ScheduleWrite, session: Session) -> None:
@@ -63,33 +69,58 @@ def list_schedules(session: Session = Depends(get_session)):
 
 
 @router.post("", response_model=ScheduleRead, status_code=status.HTTP_201_CREATED)
-def create_schedule(payload: ScheduleWrite, session: Session = Depends(get_session)):
+def create_schedule(
+    payload: ScheduleWrite,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
     schedule = Schedule()
     _apply(schedule, payload, session)
     session.add(schedule)
     session.commit()
+    activity.record("schedule", f"Schedule {_name(schedule)} created", username=user.username)
     return _read(schedule)
 
 
 @router.put("/{schedule_id}", response_model=ScheduleRead)
-def update_schedule(schedule_id: int, payload: ScheduleWrite, session: Session = Depends(get_session)):
+def update_schedule(
+    schedule_id: int,
+    payload: ScheduleWrite,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
     schedule = _get(session, schedule_id)
     _apply(schedule, payload, session)
     session.commit()
+    activity.record("schedule", f"Schedule {_name(schedule)} edited", username=user.username)
     return _read(schedule)
 
 
 @router.patch("/{schedule_id}", response_model=ScheduleRead)
-def toggle_schedule(schedule_id: int, payload: ScheduleToggle, session: Session = Depends(get_session)):
+def toggle_schedule(
+    schedule_id: int,
+    payload: ScheduleToggle,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
     schedule = _get(session, schedule_id)
     schedule.enabled = payload.enabled
     schedule.last_run_on = None
     session.commit()
+    state = "enabled" if payload.enabled else "disabled"
+    activity.record("schedule", f"Schedule {_name(schedule)} {state}", username=user.username)
     return _read(schedule)
 
 
 @router.delete("/{schedule_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_schedule(schedule_id: int, session: Session = Depends(get_session)):
-    session.delete(_get(session, schedule_id))
+def delete_schedule(
+    schedule_id: int,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    schedule = _get(session, schedule_id)
+    name = _name(schedule)
+    session.delete(schedule)
     session.commit()
+    activity.record("schedule", f"Schedule {name} deleted", username=user.username)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

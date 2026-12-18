@@ -113,6 +113,18 @@ The **Schedules** page works like the Apple Clock alarms: each schedule has a ti
 
 The backend runs the schedules, so they work even when no browser is open. Set the time zone in `.env` (`TIMEZONE`, default `Europe/Paris`). A schedule whose time passes while the ESP32 is offline is skipped, not delayed.
 
+## Administration and logs
+
+Admin accounts get a gear icon in the header, which opens the **Administration** page. It has a **Logs** tab and a **Users** tab (user management is not available yet).
+
+The logs record sign-ins (including failures and lockouts), profile changes, shutter commands, shutter and schedule changes, schedule runs and ESP32 connections. Browse them by day (using `TIMEZONE`) and filter by level. Logs older than 7 days are deleted automatically, and passwords are never logged.
+
+The admin flag is set on the account created from `ADMIN_USERNAME`. When upgrading, the first existing account becomes admin. To promote another account, run in PostgreSQL:
+
+```sql
+UPDATE users SET is_admin = true WHERE username = 'someone';
+```
+
 ## Run the backend locally
 
 From the project root:
