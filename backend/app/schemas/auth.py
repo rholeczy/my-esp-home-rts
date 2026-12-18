@@ -22,6 +22,7 @@ class UserRead(BaseModel):
     username: str
     email: str | None
     has_avatar: bool
+    is_admin: bool
 
 
 class UserUpdate(BaseModel):

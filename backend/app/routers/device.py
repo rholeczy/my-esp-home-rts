@@ -1,5 +1,6 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from app.services import activity
 from app.services.device import device
 
 router = APIRouter(tags=["device"])
@@ -9,6 +10,7 @@ router = APIRouter(tags=["device"])
 async def websocket_device(websocket: WebSocket):
     await device.attach(websocket)
     print("Device connected")
+    await activity.arecord("device", "ESP32 connected")
 
     try:
         while True:
@@ -18,3 +20,4 @@ async def websocket_device(websocket: WebSocket):
         print("Device disconnected")
     finally:
         device.detach(websocket)
+        await activity.arecord("device", "ESP32 disconnected", "warning")

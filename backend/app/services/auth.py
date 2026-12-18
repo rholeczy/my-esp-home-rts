@@ -77,6 +77,6 @@ def seed_admin() -> None:
             raise RuntimeError(f"ADMIN_PASSWORD must be at least {MIN_PASSWORD_LENGTH} characters.")
 
         username = normalize_username(ADMIN_USERNAME)
-        session.add(User(username=username, password_hash=hash_password(ADMIN_PASSWORD)))
+        session.add(User(username=username, password_hash=hash_password(ADMIN_PASSWORD), is_admin=True))
         session.commit()
         print(f"Admin account '{username}' created.")

@@ -557,8 +557,9 @@ h1 {
 }
 
 .avatar-btn {
-  display: block;
+  display: grid;
   padding: 0;
+  line-height: 0;
   cursor: pointer;
   background: none;
   border: 0;
@@ -1129,4 +1130,131 @@ h1 {
   margin: -12px 0 20px;
   color: var(--text-muted);
   font-size: 14px;
+}
+
+/* ---------- Administration ---------- */
+
+.admin-tabs {
+  margin-bottom: 20px;
+}
+
+.admin-soon {
+  justify-items: center;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.admin-soon h2 {
+  color: var(--text);
+}
+
+.logs-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.logs-panel > * {
+  min-width: 0;
+}
+
+.log-days.q-tabs {
+  color: var(--text-muted);
+}
+
+.log-days .q-tab {
+  min-height: 36px;
+  margin-right: 8px;
+  padding: 0 14px;
+  color: var(--text);
+  background: var(--surface-raised);
+  border-radius: 999px;
+}
+
+.log-days .q-tab.is-selected {
+  color: #fff;
+  background: var(--accent);
+}
+
+.log-days .q-focus-helper {
+  display: none;
+}
+
+.log-days .q-tabs__arrow {
+  color: var(--text);
+  text-shadow: none;
+}
+
+.chip-count {
+  margin-left: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.chip.is-selected .chip-count {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.log-note {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.log-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: 72px 8px 1fr;
+  align-items: start;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.log-row + .log-row {
+  border-top: 1px solid var(--border);
+}
+
+.log-time {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.log-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  background: var(--text-muted);
+  border-radius: 50%;
+}
+
+.log-row.is-warning .log-dot {
+  background: var(--accent);
+}
+
+.log-row.is-error .log-dot {
+  background: var(--danger);
+}
+
+.log-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.log-message {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.log-meta {
+  color: var(--text-muted);
+  font-size: 12px;
 }
